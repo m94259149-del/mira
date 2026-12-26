@@ -1,119 +1,124 @@
-تمام، ده كود *منظم المذاكرة* كامل في ملف واحد، انسخيه كله وحطيه في ملف جديد اسمه `index.html` في فولدر جديد، وهيشتغل على طول.
+ده الكود كامل على بعضه بالـ QR 🌸 امسحي القديم كله بـ *Ctrl + A* وبعدين *Delete*، والصقي ده:
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظم المذاكرة</title>
+<title>Cafe Mira</title>
 <style>
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-  body { margin:0; background:#eef2ff; color:#1e293b; }
-  .wrap { max-width:700px; margin:auto; padding:20px; }
-  h1 { text-align:center; color:#4f46e5; }
-  .card { background:#fff; border-radius:16px; padding:18px; margin:14px 0; box-shadow:0 4px 14px rgba(0,0,0,.08); }
-  label { display:block; margin:10px 0 5px; font-weight:bold; }
-  input, select { width:100%; padding:12px; border:2px solid #c7d2fe; border-radius:10px; font-size:16px; }
-  button { width:100%; padding:13px; margin-top:14px; border:0; border-radius:10px; background:#4f46e5; color:#fff; font-size:17px; font-weight:bold; cursor:pointer; }
-  button:hover { background:#4338ca; }
-  .day { border-right:5px solid #4f46e5; background:#f8fafc; padding:12px; margin:10px 0; border-radius:10px; }
-  .day.done { opacity:.55; border-right-color:#22c55e; }
-  .day label { display:flex; gap:10px; align-items:center; margin:0; cursor:pointer; }
-  .day input { width:auto; transform:scale(1.4); }
-  .bar { height:16px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
-  .fill { height:100%; width:0; background:#22c55e; transition:.3s; }
-  .small { color:#64748b; font-size:14px; }
+  body { font-family: Arial; background: #ffd6e8; text-align: center; margin: 0; padding: 20px; }
+  body::before { content: "🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷 🌸 🌹 🌷";
+                 position: fixed; top: 0; left: 0; width: 100%; font-size: 28px;
+                 opacity: 0.35; line-height: 2.2; pointer-events: none; z-index: 0; }
+  h1, p, input, #products, .box { position: relative; z-index: 1; }
+  h1 { color: #c2185b; font-size: 42px; }
+  input { width: 280px; padding: 10px; border-radius: 20px; border: 2px solid #f48fb1; text-align: center; }
+  .product { background: #fff0f6; display: inline-block; width: 170px; margin: 8px;
+             padding: 10px; border-radius: 14px; box-shadow: 0 2px 8px rgba(194,24,91,0.2);
+             vertical-align: top; }
+  .product img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
+  .product h3 { color: #ad1457; font-size: 16px; min-height: 38px; }
+  button { background: #e91e63; color: white; border: none; padding: 8px 14px;
+           border-radius: 8px; cursor: pointer; }
+  button:hover { background: #c2185b; }
+  .box { background: white; width: 320px; margin: 25px auto; padding: 15px; border-radius: 14px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>📚 منظم المذاكرة</h1>
 
-  <div class="card">
-    <label>اسمك</label>
-    <input id="name" placeholder="اكتب اسمك">
-    <label>المادة</label>
-    <input id="subject" placeholder="مثال: رياضيات">
-    <label>عدد الدروس</label>
-    <input id="lessons" type="number" min="1" placeholder="مثال: 10">
-    <label>تاريخ الامتحان</label>
-    <input id="exam" type="date">
-    <label>هتذاكر كام ساعة في اليوم؟</label>
-    <select id="hours">
-      <option value="1">ساعة</option>
-      <option value="2" selected>ساعتين</option>
-      <option value="3">3 ساعات</option>
-      <option value="4">4 ساعات أو أكتر</option>
-    </select>
-    <button onclick="makePlan()">اعمل خطة المذاكرة ✨</button>
-  </div>
+<h1>🌸 Cafe Mira 🌸</h1>
+<p>اختاري طلبك واضغطي أضف للسلة</p>
+<input id="search" placeholder="🔍 دوري على صنف..." oninput="showProducts()">
 
-  <div class="card" id="resultCard" style="display:none">
-    <h2 id="title"></h2>
-    <p class="small" id="summary"></p>
-    <div class="bar"><div class="fill" id="fill"></div></div>
-    <p class="small" id="progressText"></p>
-    <div id="plan"></div>
-  </div>
+<div id="products"></div>
+
+<div class="box">
+  <h2>📱 امسح الكود وشوف المنيو</h2>
+  <img id="qr" width="180">
+  <p>Cafe Mira 🌸</p>
+</div>
+
+<div class="box">
+  <h2>🛒 السلة</h2>
+  <ul id="items"></ul>
+  <h3>المجموع: <span id="total">0</span> جنيه</h3>
+  <button onclick="checkout()">إنهاء الطلب</button>
 </div>
 
 <script>
-let totalDays = 0;
+let names = [
+"قهوة تركي","إسبريسو","كابتشينو","لاتيه","موكا","أمريكانو","نسكافيه","شاي أحمر","شاي أخضر","شاي بالنعناع",
+"ينسون","كركديه","سحلب","هوت شوكليت","عصير برتقال","عصير مانجو","عصير فراولة","عصير جوافة","عصير ليمون بالنعناع","سموذي فراولة",
+"سموذي مانجو","ميلك شيك شوكليت","ميلك شيك فانيليا","ميلك شيك فراولة","آيس كوفي","آيس لاتيه","فرابتشينو","موهيتو","ليموناضة","مياه معدنية",
+"كيكة شوكولاتة","تشيز كيك فراولة","تشيز كيك بلو بيري","براونيز","كرواسون سادة","كرواسون شوكليت","كرواسون جبنة","دونات سكر","دونات شوكليت","سينابون",
+"وافل نوتيلا","وافل فراولة","بان كيك عسل","بان كيك نوتيلا","كريب نوتيلا","كريب فراولة","آيس كريم فانيليا","آيس كريم شوكليت","آيس كريم مانجو","أم علي",
+"رز بلبن","مهلبية","كنافة نوتيلا","بسبوسة","جلاش","تيراميسو","ريد فيلفت","كوكيز","مافن بلو بيري","مافن شوكليت",
+"ساندويتش جبنة","ساندويتش فراخ","ساندويتش تونة","ساندويتش بيض","توست أفوكادو","برجر لحم","برجر فراخ","بطاطس مقلية","بطاطس بالجبنة","ناجتس فراخ"
+];
 
-function makePlan() {
-  const name = document.getElementById('name').value.trim() || 'بطل';
-  const subject = document.getElementById('subject').value.trim();
-  const lessons = parseInt(document.getElementById('lessons').value);
-  const examValue = document.getElementById('exam').value;
-  const hours = document.getElementById('hours').value;
+let images = [
+"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400",
+"https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400",
+"https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400",
+"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400",
+"https://images.unsplash.com/photo-1505252585461-04db1f84625c?w=400",
+"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400",
+"https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400",
+"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400",
+"https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400",
+"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"
+];
 
-  if (!subject || !lessons || !examValue) {
-    alert('املى المادة وعدد الدروس وتاريخ الامتحان الأول');
-    return;
+let sizes = ["صغير", "وسط", "كبير"];
+let products = [];
+
+for (let i = 0; i < names.length; i++) {
+  for (let j = 0; j < sizes.length; j++) {
+    products.push({
+      name: names[i] + " " + sizes[j],
+      price: 25 + (i % 10) * 5 + j * 15,
+      image: images[i % images.length]
+    });
   }
-
-  const today = new Date(); today.setHours(0,0,0,0);
-  const exam = new Date(examValue + 'T00:00:00');
-  const days = Math.round((exam - today) / 86400000);
-
-  if (days <= 0) { alert('تاريخ الامتحان لازم يكون بعد النهاردة'); return; }
-
-  const studyDays = Math.max(1, days - 1); // آخر يوم للمراجعة
-  const perDay = Math.ceil(lessons / studyDays);
-  totalDays = studyDays + 1;
-
-  document.getElementById('resultCard').style.display = 'block';
-  document.getElementById('title').textContent = 'خطة ' + name + ' في ' + subject;
-  document.getElementById('summary').textContent =
-    'فاضل ' + days + ' يوم على الامتحان، هتذاكر ' + perDay + ' درس في اليوم لمدة ' + hours + ' ساعة، وآخر يوم مراجعة بس.';
-
-  let html = '';
-  let lesson = 1;
-  for (let d = 0; d < studyDays && lesson <= lessons; d++) {
-    const date = new Date(today); date.setDate(today.getDate() + d);
-    const end = Math.min(lessons, lesson + perDay - 1);
-    const text = lesson === end ? 'الدرس ' + lesson : 'من الدرس ' + lesson + ' للدرس ' + end;
-    html += `<div class="day"><label><input type="checkbox" onchange="updateProgress(this)">
-      <span><b>${date.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'})}</b><br>${text}</span></label></div>`;
-    lesson = end + 1;
-  }
-  const reviewDate = new Date(exam); reviewDate.setDate(exam.getDate() - 1);
-  html += `<div class="day"><label><input type="checkbox" onchange="updateProgress(this)">
-    <span><b>${reviewDate.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'})}</b><br>مراجعة عامة وحل امتحانات 🎯</span></label></div>`;
-
-  document.getElementById('plan').innerHTML = html;
-  totalDays = document.querySelectorAll('#plan input').length;
-  updateProgress();
-  document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
 }
 
-function updateProgress(box) {
-  if (box) box.closest('.day').classList.toggle('done', box.checked);
-  const done = document.querySelectorAll('#plan input:checked').length;
-  const percent = totalDays ? Math.round(done / totalDays * 100) : 0;
-  document.getElementById('fill').style.width = percent + '%';
-  document.getElementById('progressText').textContent = 'خلصت ' + done + ' من ' + totalDays + ' يوم (' + percent + '%)';
-  if (percent === 100 && totalDays) alert('برافو! خلصت الخطة كلها 🎉');
+let total = 0;
+
+function showProducts() {
+  let word = document.getElementById("search").value;
+  let html = "";
+  for (let i = 0; i < products.length; i++) {
+    if (products[i].name.includes(word)) {
+      html += "<div class='product'><img src='" + products[i].image + "'><h3>" +
+              products[i].name + "</h3><p>" + products[i].price + " جنيه</p>" +
+              "<button onclick='addToCart(" + i + ")'>أضف للسلة</button></div>";
+    }
+  }
+  document.getElementById("products").innerHTML = html;
 }
+
+function addToCart(i) {
+  total = total + products[i].price;
+  document.getElementById("items").innerHTML +=
+    "<li>" + products[i].name + " - " + products[i].price + " جنيه</li>";
+  document.getElementById("total").innerText = total;
+}
+
+function checkout() {
+  if (total == 0) {
+    alert("السلة فاضية!");
+  } else if (total >= 200) {
+    alert("مبروك! خصم 10%، هتدفعي " + (total - total * 0.10) + " جنيه بس 🌸");
+  } else {
+    alert("طلبك اتسجل في Cafe Mira! هتدفعي " + total + " جنيه 🌸");
+  }
+}
+
+document.getElementById("qr").src =
+  "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + location.href;
+
+showProducts();
 </script>
+
 </body>
 </html>
+الصقيه ودوسي *Ctrl + S* وافتحي الصفحة وانزلي لتحت، الـ QR ظهر تحت المنتجات؟
