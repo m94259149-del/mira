@@ -1,0 +1,119 @@
+تمام، ده كود *منظم المذاكرة* كامل في ملف واحد، انسخيه كله وحطيه في ملف جديد اسمه `index.html` في فولدر جديد، وهيشتغل على طول.
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظم المذاكرة</title>
+<style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body { margin:0; background:#eef2ff; color:#1e293b; }
+  .wrap { max-width:700px; margin:auto; padding:20px; }
+  h1 { text-align:center; color:#4f46e5; }
+  .card { background:#fff; border-radius:16px; padding:18px; margin:14px 0; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  label { display:block; margin:10px 0 5px; font-weight:bold; }
+  input, select { width:100%; padding:12px; border:2px solid #c7d2fe; border-radius:10px; font-size:16px; }
+  button { width:100%; padding:13px; margin-top:14px; border:0; border-radius:10px; background:#4f46e5; color:#fff; font-size:17px; font-weight:bold; cursor:pointer; }
+  button:hover { background:#4338ca; }
+  .day { border-right:5px solid #4f46e5; background:#f8fafc; padding:12px; margin:10px 0; border-radius:10px; }
+  .day.done { opacity:.55; border-right-color:#22c55e; }
+  .day label { display:flex; gap:10px; align-items:center; margin:0; cursor:pointer; }
+  .day input { width:auto; transform:scale(1.4); }
+  .bar { height:16px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+  .fill { height:100%; width:0; background:#22c55e; transition:.3s; }
+  .small { color:#64748b; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📚 منظم المذاكرة</h1>
+
+  <div class="card">
+    <label>اسمك</label>
+    <input id="name" placeholder="اكتب اسمك">
+    <label>المادة</label>
+    <input id="subject" placeholder="مثال: رياضيات">
+    <label>عدد الدروس</label>
+    <input id="lessons" type="number" min="1" placeholder="مثال: 10">
+    <label>تاريخ الامتحان</label>
+    <input id="exam" type="date">
+    <label>هتذاكر كام ساعة في اليوم؟</label>
+    <select id="hours">
+      <option value="1">ساعة</option>
+      <option value="2" selected>ساعتين</option>
+      <option value="3">3 ساعات</option>
+      <option value="4">4 ساعات أو أكتر</option>
+    </select>
+    <button onclick="makePlan()">اعمل خطة المذاكرة ✨</button>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <h2 id="title"></h2>
+    <p class="small" id="summary"></p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <p class="small" id="progressText"></p>
+    <div id="plan"></div>
+  </div>
+</div>
+
+<script>
+let totalDays = 0;
+
+function makePlan() {
+  const name = document.getElementById('name').value.trim() || 'بطل';
+  const subject = document.getElementById('subject').value.trim();
+  const lessons = parseInt(document.getElementById('lessons').value);
+  const examValue = document.getElementById('exam').value;
+  const hours = document.getElementById('hours').value;
+
+  if (!subject || !lessons || !examValue) {
+    alert('املى المادة وعدد الدروس وتاريخ الامتحان الأول');
+    return;
+  }
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const exam = new Date(examValue + 'T00:00:00');
+  const days = Math.round((exam - today) / 86400000);
+
+  if (days <= 0) { alert('تاريخ الامتحان لازم يكون بعد النهاردة'); return; }
+
+  const studyDays = Math.max(1, days - 1); // آخر يوم للمراجعة
+  const perDay = Math.ceil(lessons / studyDays);
+  totalDays = studyDays + 1;
+
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('title').textContent = 'خطة ' + name + ' في ' + subject;
+  document.getElementById('summary').textContent =
+    'فاضل ' + days + ' يوم على الامتحان، هتذاكر ' + perDay + ' درس في اليوم لمدة ' + hours + ' ساعة، وآخر يوم مراجعة بس.';
+
+  let html = '';
+  let lesson = 1;
+  for (let d = 0; d < studyDays && lesson <= lessons; d++) {
+    const date = new Date(today); date.setDate(today.getDate() + d);
+    const end = Math.min(lessons, lesson + perDay - 1);
+    const text = lesson === end ? 'الدرس ' + lesson : 'من الدرس ' + lesson + ' للدرس ' + end;
+    html += `<div class="day"><label><input type="checkbox" onchange="updateProgress(this)">
+      <span><b>${date.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'})}</b><br>${text}</span></label></div>`;
+    lesson = end + 1;
+  }
+  const reviewDate = new Date(exam); reviewDate.setDate(exam.getDate() - 1);
+  html += `<div class="day"><label><input type="checkbox" onchange="updateProgress(this)">
+    <span><b>${reviewDate.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'})}</b><br>مراجعة عامة وحل امتحانات 🎯</span></label></div>`;
+
+  document.getElementById('plan').innerHTML = html;
+  totalDays = document.querySelectorAll('#plan input').length;
+  updateProgress();
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
+}
+
+function updateProgress(box) {
+  if (box) box.closest('.day').classList.toggle('done', box.checked);
+  const done = document.querySelectorAll('#plan input:checked').length;
+  const percent = totalDays ? Math.round(done / totalDays * 100) : 0;
+  document.getElementById('fill').style.width = percent + '%';
+  document.getElementById('progressText').textContent = 'خلصت ' + done + ' من ' + totalDays + ' يوم (' + percent + '%)';
+  if (percent === 100 && totalDays) alert('برافو! خلصت الخطة كلها 🎉');
+}
+</script>
+</body>
+</html>
