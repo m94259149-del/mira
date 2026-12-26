@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>منظم المذاكرة</title>
+<style>
+  body { font-family: Arial; background: #e3f2fd; text-align: center; padding: 20px; }
+  h1 { color: #1565c0; }
+  .box { background: white; width: 340px; margin: 20px auto; padding: 20px;
+         border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  input, select { width: 90%; padding: 10px; margin: 6px 0; border-radius: 8px;
+                  border: 1px solid #90caf9; text-align: center; }
+  button { background: #1565c0; color: white; border: none; padding: 10px 20px;
+           border-radius: 8px; cursor: pointer; margin: 5px; }
+  li { text-align: right; margin: 8px 0; }
+  .delete { background: #e53935; padding: 3px 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>📚 منظم المذاكرة</h1>
+<p>ضيفي موادك ونظمي ساعات مذاكرتك</p>
+
+<div class="box">
+  <input id="subject" placeholder="اسم المادة، مثال: رياضيات">
+  <input id="hours" type="number" placeholder="عدد ساعات المذاكرة">
+  <select id="level">
+    <option>سهلة</option>
+    <option>متوسطة</option>
+    <option>صعبة</option>
+  </select>
+  <br>
+  <button onclick="addSubject()">➕ أضف المادة</button>
+</div>
+
+<div class="box">
+  <h2>📋 جدول مذاكرتي</h2>
+  <ul id="list"></ul>
+  <h3>مجموع الساعات: <span id="total">0</span> ساعة</h3>
+  <p id="message"></p>
+</div>
+
+<script>
+let total = 0;
+let count = 0;
+
+function addSubject() {
+  let subject = document.getElementById("subject").value;
+  let hours = Number(document.getElementById("hours").value);
+  let level = document.getElementById("level").value;
+
+  if (subject == "" || hours == 0) {
+    alert("اكتبي اسم المادة وعدد الساعات الأول!");
+    return;
+  }
+
+  count = count + 1;
+  total = total + hours;
+
+  document.getElementById("list").innerHTML +=
+    "<li id='item" + count + "'>" + subject + " - " + hours +
+    " ساعة (" + level + ") " +
+    "<button class='delete' onclick='deleteSubject(" + count + ", " + hours + ")'>حذف</button></li>";
+
+  document.getElementById("total").innerText = total;
+  showMessage();
+
+  document.getElementById("subject").value = "";
+  document.getElementById("hours").value = "";
+}
+
+function deleteSubject(id, hours) {
+  document.getElementById("item" + id).remove();
+  total = total - hours;
+  document.getElementById("total").innerText = total;
+  showMessage();
+}
+
+function showMessage() {
+  let message = "";
+  if (total == 0) {
+    message = "لسه مفيش مذاكرة، يلا نبدأ 💪";
+  } else if (total < 3) {
+    message = "بداية كويسة، زودي شوية كمان 📖";
+  } else if (total < 6) {
+    message = "ممتاز! مذاكرتك كويسة جداً ⭐";
+  } else {
+    message = "وحش مذاكرة! بس خدي راحة شوية 🏆";
+  }
+  document.getElementById("message").innerText = message;
+}
+</script>
+
+</body>
+</html>
